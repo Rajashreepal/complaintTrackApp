@@ -1,0 +1,88 @@
+<app-navbar></app-navbar>
+
+<div class="page page-enter">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">My <span>Complaints</span></h1>
+      <p class="page-subtitle">Track all your raised issues in one place</p>
+    </div>
+    <button class="btn-primary" (click)="goToNew()">＋ Raise New Complaint</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card s-total">
+      <div class="stat-num">{{ stats().total }}</div>
+      <div class="stat-label">Total Raised</div>
+    </div>
+    <div class="stat-card s-open">
+      <div class="stat-num" style="color:var(--open)">{{ stats().open }}</div>
+      <div class="stat-label">Open</div>
+    </div>
+    <div class="stat-card s-inprog">
+      <div class="stat-num" style="color:var(--inprog)">{{ stats().inProgress }}</div>
+      <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-card s-resolved">
+      <div class="stat-num" style="color:var(--resolved)">{{ stats().resolved }}</div>
+      <div class="stat-label">Resolved</div>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="section-label">Search &amp; Filter</div>
+  <div class="filter-bar">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" placeholder="Search complaints by title, ID, or keyword..." (input)="onSearch($any($event.target).value)">
+    </div>
+    <div class="filter-chip" [class.active]="statusFilter() === 'all'" (click)="setStatus('all')">All Status</div>
+    <div class="filter-chip" [class.active]="statusFilter() === 'open'" (click)="setStatus('open')">🔴 Open</div>
+    <div class="filter-chip" [class.active]="statusFilter() === 'in-progress'" (click)="setStatus('in-progress')">🟡 In Progress</div>
+    <div class="filter-chip" [class.active]="statusFilter() === 'resolved'" (click)="setStatus('resolved')">🟢 Resolved</div>
+    <div class="filter-chip" [class.active]="priorityFilter() === 'high'" (click)="setPriority(priorityFilter() === 'high' ? 'all' : 'high')">🔺 High Priority</div>
+  </div>
+
+  <!-- Complaints List -->
+  <div class="section-label">Complaints ({{ filteredComplaints().length }})</div>
+
+  @if (filteredComplaints().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">No complaints found</div>
+      <div class="empty-sub">Try adjusting your filters or raise a new complaint</div>
+      <button class="btn-primary" style="margin-top:16px" (click)="goToNew()">＋ Raise Complaint</button>
+    </div>
+  }
+
+  <div class="complaints-list">
+    @for (c of filteredComplaints(); track c.id) {
+      <div class="complaint-card" [class]="c.status" (click)="goToDetail(c.id)">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="ticket-id">#{{ c.id }}</span>
+            <span class="category-tag">{{ c.category }}</span>
+            <span class="priority-badge" [class]="c.priority">{{ c.priority | titlecase }}</span>
+          </div>
+          <div class="card-title">{{ c.title }}</div>
+          <div class="card-desc">{{ c.description }}</div>
+          <div class="card-footer">
+            <span>📅 {{ c.createdAt | date:'MMM d, y' }}</span>
+            <span>💬 {{ c.comments.length }} comments</span>
+            @if (c.attachments) { <span>📎 {{ c.attachments }} attachments</span> }
+          </div>
+        </div>
+        <div class="card-side">
+          <div class="status-badge" [class]="c.status">
+            <span class="dot" [class]="c.status"></span>
+            {{ c.status === 'in-progress' ? 'In Progress' : (c.status | titlecase) }}
+          </div>
+          <div class="card-time">{{ getTimeAgo(c.updatedAt) }}</div>
+        </div>
+      </div>
+    }
+  </div>
+
+</div>

@@ -1,0 +1,212 @@
+<div class="auth-wrapper">
+
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-left-bg">
+      <div class="ring ring1"></div>
+      <div class="ring ring2"></div>
+      <div class="ring ring3"></div>
+    </div>
+
+    <div class="auth-logo">
+      <div class="auth-logo-icon">⚡</div>
+      CampusTrack
+    </div>
+
+    <div class="auth-brand">
+      <h2>One Portal.<br>Every <span>Issue.</span><br>Sorted.</h2>
+      <p>A unified complaint management system for large campuses. Raise, track, and resolve issues — all in one place.</p>
+    </div>
+
+    <div class="auth-features">
+      <div class="auth-feature">
+        <span class="feature-icon">📋</span>
+        <div>
+          <div class="feature-title">Raise &amp; Track Complaints</div>
+          <div class="feature-sub">Submit with category, priority &amp; attachments</div>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <span class="feature-icon">🔄</span>
+        <div>
+          <div class="feature-title">Real-time Status Updates</div>
+          <div class="feature-sub">Open → In Progress → Resolved lifecycle</div>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <span class="feature-icon">⚙️</span>
+        <div>
+          <div class="feature-title">Admin Dashboard</div>
+          <div class="feature-sub">Manage all issues, assign, bulk-resolve</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-form-box page-enter">
+
+      <!-- Tab Row -->
+      <div class="auth-tab-row">
+        <div class="auth-tab" [class.active]="activeTab() === 'login'" (click)="setTab('login')">Sign In</div>
+        <div class="auth-tab" [class.active]="activeTab() === 'register'" (click)="setTab('register')">Register</div>
+      </div>
+
+      <!-- ── LOGIN ── -->
+      @if (activeTab() === 'login') {
+        <div class="auth-form-title">Welcome back 👋</div>
+        <div class="auth-form-sub">Sign in to your CampusTrack account</div>
+
+        <div class="form-field">
+          <label>Email / Roll No. <span class="req">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">📧</span>
+            <input class="form-input with-icon" type="text" [(ngModel)]="loginEmail" placeholder="you@campus.edu or 2021CS001" (keyup.enter)="doLogin()">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Password <span class="req">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">🔒</span>
+            <input class="form-input with-icon" [type]="showLoginPassword() ? 'text' : 'password'"
+              [(ngModel)]="loginPassword" placeholder="Enter your password" (keyup.enter)="doLogin()">
+            <button class="eye-btn" type="button" (click)="toggleLoginPass()">
+              {{ showLoginPassword() ? '🙈' : '👁' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="remember-row">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="rememberMe"> Remember me
+          </label>
+          <a class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button class="btn-auth" (click)="doLogin()">Sign In →</button>
+
+        <div class="divider">or continue as</div>
+
+        <div class="role-grid">
+          <div class="role-card" [class.selected]="loginRole() === 'user'" (click)="setLoginRole('user')">
+            <div class="role-icon">🎓</div>
+            <div class="role-name">Student / User</div>
+            <div class="role-desc">Raise &amp; track issues</div>
+          </div>
+          <div class="role-card" [class.selected]="loginRole() === 'admin'" (click)="setLoginRole('admin')">
+            <div class="role-icon">🛡️</div>
+            <div class="role-name">Admin / Staff</div>
+            <div class="role-desc">Manage all complaints</div>
+          </div>
+        </div>
+      }
+
+      <!-- ── REGISTER ── -->
+      @if (activeTab() === 'register') {
+        <div class="auth-form-title">Create Account ✨</div>
+        <div class="auth-form-sub">Join CampusTrack — it only takes a minute</div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label>First Name <span class="req">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">👤</span>
+              <input class="form-input with-icon" type="text" [(ngModel)]="regFirstName" placeholder="Aryan">
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Last Name <span class="req">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">👤</span>
+              <input class="form-input with-icon" type="text" [(ngModel)]="regFirstName" placeholder="Kumar">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Campus Email <span class="req">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">📧</span>
+            <input class="form-input with-icon" type="email" [(ngModel)]="regEmail" placeholder="aryan.kumar@campus.edu">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label>Roll / Staff No.</label>
+            <div class="field-wrap">
+              <span class="field-icon">🪪</span>
+              <input class="form-input with-icon" type="text" [(ngModel)]="regRollNo" placeholder="2021CS001">
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Department <span class="req">*</span></label>
+            <div class="field-wrap">
+              <span class="field-icon">🏛️</span>
+              <select class="form-input with-icon" [(ngModel)]="regDepartment">
+                <option value="" disabled selected>Select dept.</option>
+                <option>Computer Science</option>
+                <option>Mechanical</option>
+                <option>Electrical</option>
+                <option>Civil</option>
+                <option>Administration</option>
+                <option>Facilities</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Register As <span class="req">*</span></label>
+          <div class="role-grid">
+            <div class="role-card" [class.selected]="regRole() === 'user'" (click)="setRegRole('user')">
+              <div class="role-icon">🎓</div>
+              <div class="role-name">Student / User</div>
+              <div class="role-desc">Raise &amp; track issues</div>
+            </div>
+            <div class="role-card" [class.selected]="regRole() === 'admin'" (click)="setRegRole('admin')">
+              <div class="role-icon">🛡️</div>
+              <div class="role-name">Admin / Staff</div>
+              <div class="role-desc">Requires verification</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Password <span class="req">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">🔒</span>
+            <input class="form-input with-icon" [type]="showRegPassword() ? 'text' : 'password'"
+              [(ngModel)]="regPassword" placeholder="Create a strong password" (ngModelChange)="checkStrength()">
+            <button class="eye-btn" type="button" (click)="toggleRegPass()">
+              {{ showRegPassword() ? '🙈' : '👁' }}
+            </button>
+          </div>
+          @if (regPassword) {
+            <div class="strength-bar">
+              <div class="strength-fill" [style.width.%]="passwordStrength()" [style.background]="passwordStrengthColor()"></div>
+            </div>
+            <div class="strength-label" [style.color]="passwordStrengthColor()">{{ passwordStrengthLabel() }}</div>
+          }
+        </div>
+
+        <div class="form-field">
+          <label>Confirm Password <span class="req">*</span></label>
+          <div class="field-wrap">
+            <span class="field-icon">🔒</span>
+            <input class="form-input with-icon" type="password" [(ngModel)]="regConfirmPassword" placeholder="Repeat password">
+          </div>
+        </div>
+
+        <button class="btn-auth" (click)="doRegister()">Create Account →</button>
+
+        <p class="terms-text">
+          By registering, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+        </p>
+      }
+
+    </div>
+  </div>
+</div>

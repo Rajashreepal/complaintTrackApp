@@ -1,0 +1,127 @@
+<app-navbar></app-navbar>
+
+<div class="page page-enter">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Admin <span>Dashboard</span></h1>
+      <p class="page-subtitle">Manage and resolve all campus complaints</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary" style="font-size:12px;">📥 Export CSV</button>
+      <button class="btn-primary" style="font-size:12px;">📊 Analytics</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="admin-stats">
+    <div class="admin-stat-card">
+      <div class="admin-stat-bg">📋</div>
+      <div class="admin-stat-num">{{ stats().total }}</div>
+      <div class="admin-stat-label">Total Complaints</div>
+      <div class="admin-stat-trend"><span class="trend-up">↑ 12%</span> vs last month</div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-bg">🔴</div>
+      <div class="admin-stat-num" style="color:var(--open)">{{ stats().open }}</div>
+      <div class="admin-stat-label">Open</div>
+      <div class="admin-stat-trend"><span class="trend-up">↑ {{ stats().open }}</span> active</div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-bg">🟡</div>
+      <div class="admin-stat-num" style="color:var(--inprog)">{{ stats().inProgress }}</div>
+      <div class="admin-stat-label">In Progress</div>
+      <div class="admin-stat-trend"><span style="color:var(--muted)">→ being handled</span></div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-bg">✅</div>
+      <div class="admin-stat-num" style="color:var(--resolved)">{{ stats().resolved }}</div>
+      <div class="admin-stat-label">Resolved</div>
+      <div class="admin-stat-trend"><span class="trend-down">{{ stats().total > 0 ? ((stats().resolved / stats().total) * 100).toFixed(0) : 0 }}%</span> resolution rate</div>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" placeholder="Search by ID, title, user, category…" (input)="onSearch($any($event.target).value)">
+    </div>
+    <div class="filter-chip" [class.active]="statusFilter() === 'all'" (click)="setStatus('all')">All</div>
+    <div class="filter-chip" [class.active]="statusFilter() === 'open'" (click)="setStatus('open')">🔴 Open</div>
+    <div class="filter-chip" [class.active]="statusFilter() === 'in-progress'" (click)="setStatus('in-progress')">🟡 In Progress</div>
+    <div class="filter-chip" [class.active]="statusFilter() === 'resolved'" (click)="setStatus('resolved')">🟢 Resolved</div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrapper">
+    <div class="table-toolbar">
+      <div class="table-toolbar-title">
+        All Complaints
+        <span class="count-muted">· {{ filtered().length }} shown</span>
+      </div>
+      <div class="table-actions">
+        <button class="btn-sm">Bulk Assign</button>
+        <button class="btn-sm">Bulk Resolve</button>
+        <button class="btn-sm">📥 Export</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Ticket ID</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Raised By</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of filtered(); track c.id) {
+          <tr (click)="viewDetail(c.id)">
+            <td><span class="mono-id">#{{ c.id }}</span></td>
+            <td class="title-cell">{{ c.title }}</td>
+            <td><span class="category-tag">{{ c.category }}</span></td>
+            <td><span class="priority-badge" [class]="c.priority">{{ c.priority | titlecase }}</span></td>
+            <td>
+              <span class="status-badge" [class]="c.status">
+                <span class="dot" [class]="c.status"></span>
+                {{ c.status === 'in-progress' ? 'In Progress' : (c.status | titlecase) }}
+              </span>
+            </td>
+            <td class="assignee-cell">
+              <div class="avatar sm">{{ c.raisedByInitials }}</div>
+              {{ c.raisedBy }}
+            </td>
+            <td class="mono-id date-cell">{{ formatDate(c.createdAt) }}</td>
+            <td>
+              <button class="action-btn" (click)="viewDetail(c.id); $event.stopPropagation()">View →</button>
+            </td>
+          </tr>
+        }
+        @if (filtered().length === 0) {
+          <tr>
+            <td colspan="8" style="text-align:center;padding:40px;color:var(--muted);">
+              No complaints match your filters
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="table-footer">
+      <div class="mono-id">Showing {{ filtered().length }} of {{ stats().total }}</div>
+      <div class="pagination">
+        <button class="btn-sm">← Prev</button>
+        <button class="btn-sm active-page">1</button>
+        <button class="btn-sm">2</button>
+        <button class="btn-sm">Next →</button>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,137 @@
+<app-navbar></app-navbar>
+
+<div class="page page-enter" *ngIf="complaint() as c; else notFound">
+
+  <div class="page-topbar">
+    <button class="back-btn" (click)="goBack()">← Back</button>
+    <h2 class="topbar-title">#{{ c.id }}</h2>
+    <div class="status-badge" [class]="c.status" style="margin-left:auto;">
+      <span class="dot" [class]="c.status"></span>
+      {{ c.status === 'in-progress' ? 'In Progress' : (c.status | titlecase) }}
+    </div>
+  </div>
+
+  <div class="detail-layout">
+
+    <!-- Main -->
+    <div class="detail-main">
+
+      <!-- Info Card -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-meta" style="margin-bottom:12px;">
+          <span class="category-tag">{{ c.category }}</span>
+          <span class="priority-badge" [class]="c.priority">{{ c.priority | titlecase }} Priority</span>
+        </div>
+        <h3 class="detail-title">{{ c.title }}</h3>
+        <p class="detail-body">{{ c.description }}</p>
+
+        <!-- Status Flow -->
+        <div class="flow-label-title">Status Lifecycle</div>
+        <div class="status-flow">
+          <div class="flow-step" [class.done]="true" [class.current]="c.status === 'open'">
+            <div class="flow-node">{{ c.status !== 'open' ? '✓' : '1' }}</div>
+            <div class="flow-name">Open</div>
+          </div>
+          <div class="flow-step" [class.done]="c.status === 'resolved'" [class.current]="c.status === 'in-progress'">
+            <div class="flow-node">{{ c.status === 'resolved' ? '✓' : '2' }}</div>
+            <div class="flow-name">In Progress</div>
+          </div>
+          <div class="flow-step" [class.done]="c.status === 'resolved'" [class.current]="c.status === 'resolved'">
+            <div class="flow-node">3</div>
+            <div class="flow-name">Resolved</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments Card -->
+      <div class="card">
+        <div class="section-label" style="margin-bottom:18px;">Comment History</div>
+
+        <!-- Input -->
+        <div class="comment-input-row">
+          <div class="avatar sm" [class.admin-av]="isAdmin">{{ user?.initials }}</div>
+          <textarea class="comment-box" [(ngModel)]="newComment" placeholder="Add a comment or update…"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+          <button class="btn-primary" style="font-size:12px;padding:8px 16px;" (click)="postComment()">Post Comment</button>
+        </div>
+
+        <!-- Comments List -->
+        <div class="comments-list">
+          @for (cm of c.comments; track cm.id) {
+            @if (cm.role === 'system') {
+              <div class="system-comment">⚙️ {{ cm.text }}</div>
+            } @else {
+              <div class="comment-item">
+                <div class="avatar sm" [class.admin-av]="cm.role === 'admin'">{{ cm.initials }}</div>
+                <div class="comment-bubble">
+                  <div class="comment-header">
+                    <span class="comment-author">{{ cm.author }}</span>
+                    <span class="comment-role" [class.admin-role]="cm.role === 'admin'" [class.user-role]="cm.role === 'user'">
+                      {{ cm.role | titlecase }}
+                    </span>
+                    <span class="comment-time">{{ formatTime(cm.timestamp) }}</span>
+                  </div>
+                  <p class="comment-text">{{ cm.text }}</p>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="detail-sidebar">
+
+      <div class="card sidebar-card">
+        <div class="sidebar-title">Ticket Info</div>
+        <div class="meta-row"><span class="meta-key">Ticket ID</span><span class="meta-val mono">#{{ c.id }}</span></div>
+        <div class="meta-row"><span class="meta-key">Category</span><span class="meta-val">{{ c.category }}</span></div>
+        <div class="meta-row"><span class="meta-key">Priority</span>
+          <span class="meta-val" [style.color]="c.priority === 'high' ? 'var(--open)' : c.priority === 'medium' ? 'var(--inprog)' : 'var(--resolved)'">
+            {{ c.priority === 'high' ? '🔴' : c.priority === 'medium' ? '🟡' : '🟢' }} {{ c.priority | titlecase }}
+          </span>
+        </div>
+        <div class="meta-row"><span class="meta-key">Submitted</span><span class="meta-val">{{ c.createdAt | date:'MMM d, y' }}</span></div>
+        <div class="meta-row"><span class="meta-key">Updated</span><span class="meta-val">{{ c.updatedAt | date:'MMM d, y' }}</span></div>
+        <div class="meta-row" style="border:none;"><span class="meta-key">Assigned To</span><span class="meta-val">{{ c.assignedTo || 'Unassigned' }}</span></div>
+      </div>
+
+      @if (isAdmin) {
+        <div class="admin-panel">
+          <div class="admin-panel-title">⚙ Admin Update Panel</div>
+
+          <div class="admin-sub-label">Update Status</div>
+          <div class="status-radios">
+            <div class="status-radio sel-open" [class.selected]="adminStatus() === 'open'" (click)="setStatus('open')">
+              <div class="radio-dot"></div><span>Open</span>
+            </div>
+            <div class="status-radio sel-inprog" [class.selected]="adminStatus() === 'in-progress'" (click)="setStatus('in-progress')">
+              <div class="radio-dot"></div><span>In Progress</span>
+            </div>
+            <div class="status-radio sel-resolved" [class.selected]="adminStatus() === 'resolved'" (click)="setStatus('resolved')">
+              <div class="radio-dot"></div><span>Resolved</span>
+            </div>
+          </div>
+
+          <div class="admin-sub-label">Assign To</div>
+          <input class="form-input" type="text" [(ngModel)]="assignee" placeholder="Assign to team member…" style="margin-bottom:14px;font-size:12px;padding:8px 12px;">
+
+          <div class="admin-sub-label">Admin Note</div>
+          <textarea class="form-input" [(ngModel)]="adminNote" placeholder="Add an internal note…" style="min-height:70px;font-size:12px;padding:8px 12px;margin-bottom:14px;"></textarea>
+
+          <button class="btn-primary" style="width:100%;justify-content:center;font-size:12px;" (click)="saveChanges()">Save Changes</button>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<ng-template #notFound>
+  <div style="padding:60px;text-align:center;">
+    <div style="font-size:48px;margin-bottom:16px;">🔍</div>
+    <h2>Complaint not found</h2>
+    <button class="btn-primary" style="margin-top:20px;" (click)="goBack()">← Back to Dashboard</button>
+  </div>
+</ng-template>

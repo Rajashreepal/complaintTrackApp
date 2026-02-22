@@ -1,0 +1,83 @@
+<app-navbar></app-navbar>
+
+<div class="page page-enter">
+  <div class="form-container">
+
+    <div class="page-topbar">
+      <button class="back-btn" (click)="cancel()">← Back</button>
+      <h2 class="topbar-title">Raise New Complaint</h2>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="steps">
+      <div class="step active">1. Category</div>
+      <div class="step">2. Details</div>
+      <div class="step">3. Review</div>
+    </div>
+
+    <!-- Category -->
+    <div class="section-label">Select Category</div>
+    <div class="form-group">
+      <label class="form-label">Issue Category <span class="req">*</span></label>
+      <div class="category-grid">
+        @for (cat of categories; track cat.value) {
+          <div class="category-option" [class.selected]="selectedCategory() === cat.value" (click)="selectCategory(cat.value)">
+            <div class="cat-icon">{{ cat.icon }}</div>
+            <div class="cat-label">{{ cat.value }}</div>
+            <div class="cat-desc">{{ cat.desc }}</div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Priority -->
+    <div class="section-label">Priority Level</div>
+    <div class="form-group">
+      <label class="form-label">Priority <span class="req">*</span></label>
+      <div class="priority-grid">
+        <div class="priority-opt low" [class.selected]="selectedPriority() === 'low'" (click)="selectPriority('low')">
+          🟢 Low
+        </div>
+        <div class="priority-opt medium" [class.selected]="selectedPriority() === 'medium'" (click)="selectPriority('medium')">
+          🟡 Medium
+        </div>
+        <div class="priority-opt high" [class.selected]="selectedPriority() === 'high'" (click)="selectPriority('high')">
+          🔴 High / Urgent
+        </div>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="section-label">Complaint Details</div>
+
+    <div class="form-group">
+      <label class="form-label">Title / Subject <span class="req">*</span></label>
+      <input class="form-input" type="text" [(ngModel)]="title" placeholder="Briefly describe the issue in one line…">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Detailed Description <span class="req">*</span></label>
+      <textarea class="form-input" [(ngModel)]="description" placeholder="Explain the problem in detail — when it started, who is affected, impact…"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Location / Department</label>
+      <input class="form-input" type="text" [(ngModel)]="location" placeholder="e.g., Block C — 3rd Floor, CS Department…">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Attachments (Optional)</label>
+      <div class="file-drop">
+        <div class="file-drop-icon">📎</div>
+        <div class="file-drop-text"><span>Click to upload</span> or drag &amp; drop files</div>
+        <div class="file-drop-hint">JPG, PNG, PDF — max 5MB</div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-secondary" (click)="cancel()">Cancel</button>
+      <button class="btn-primary" (click)="submit()">Submit Complaint →</button>
+    </div>
+
+  </div>
+</div>

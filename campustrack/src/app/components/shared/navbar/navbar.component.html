@@ -1,0 +1,38 @@
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon">⚡</div>
+    <span>CampusTrack</span>
+  </div>
+
+  <div class="nav-tabs">
+    <a class="nav-tab" routerLink="/dashboard" routerLinkActive="active">My Complaints</a>
+    <a class="nav-tab" routerLink="/new-complaint" routerLinkActive="active">＋ New Complaint</a>
+    @if (isAdmin) {
+      <a class="nav-tab" routerLink="/admin" routerLinkActive="active">Admin Dashboard</a>
+    }
+  </div>
+
+  <div class="nav-right">
+    <div class="user-info">
+      <div class="user-name">{{ user?.name }}</div>
+      <div class="user-role">{{ isAdmin ? 'Administrator' : 'Student' }}</div>
+    </div>
+    <div class="avatar md">{{ user?.initials }}</div>
+    <button class="logout-btn" (click)="openLogout()">⏻ Logout</button>
+  </div>
+</nav>
+
+<!-- Logout Modal -->
+@if (showLogoutModal()) {
+  <div class="modal-overlay" (click)="closeLogout()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-icon">👋</div>
+      <div class="modal-title">Sign out?</div>
+      <div class="modal-desc">You'll be signed out of your CampusTrack session. Any unsaved changes will be lost.</div>
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeLogout()">Stay Logged In</button>
+        <button class="btn-danger" (click)="confirmLogout()">Yes, Sign Out</button>
+      </div>
+    </div>
+  </div>
+}
